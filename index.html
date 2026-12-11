@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ăn Gì Hợp Lý – Hôm nay ăn gì?</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-go="home">🍚 <span>Ăn Gì Hợp Lý</span></div>
+    <nav id="nav" class="hidden">
+      <button class="link" data-go="home">Trang chủ</button>
+      <button class="link" data-go="healthy">Lành mạnh</button>
+      <button class="link" data-go="family">Mâm cơm</button>
+      <span id="who" class="who"></span>
+      <button class="link danger" id="logout">Đăng xuất</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
+    <section id="page-auth" class="page">
+      <div class="auth-card">
+        <h1>Hôm nay ăn gì?</h1>
+        <p class="muted">Đăng nhập để nhận gợi ý món ăn lành mạnh hoặc lên mâm cơm gia đình.</p>
+        <div class="tabs">
+          <button class="tab active" data-auth-tab="login">Đăng nhập</button>
+          <button class="tab" data-auth-tab="register">Đăng ký</button>
+        </div>
+        <form id="form-login" class="form">
+          <label>Tên đăng nhập<input name="username" required autocomplete="username"></label>
+          <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label>
+          <button class="btn primary" type="submit">Đăng nhập</button>
+        </form>
+        <form id="form-register" class="form hidden">
+          <label>Tên hiển thị<input name="display" required placeholder="VD: Nam"></label>
+          <label>Tên đăng nhập<input name="username" required autocomplete="username" pattern="[A-Za-z0-9_.]{3,30}" title="3–30 ký tự: chữ không dấu, số, dấu _ hoặc ."></label>
+          <label>Mật khẩu<input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+          <button class="btn primary" type="submit">Tạo tài khoản</button>
+        </form>
+        <p id="auth-msg" class="msg"></p>
+        <p class="tiny muted">Tài khoản được lưu trên trình duyệt này (bản thử nghiệm).</p>
+      </div>
+    </section>
+
+    <!-- TRANG CHỦ: CHỌN CHẾ ĐỘ -->
+    <section id="page-home" class="page hidden">
+      <h1 id="hello">Xin chào!</h1>
+      <div class="random-card">
+        <div>
+          <h2>Bí quá? Để máy chọn giúp</h2>
+          <p class="muted">Bấm để nhận ngẫu nhiên một món ăn Việt cho hôm nay.</p>
+          <div class="row">
+            <select id="random-filter">
+              <option value="all">Món bất kỳ</option>
+              <option value="healthy">Món lành mạnh</option>
+              <option value="man">Món mặn</option>
+              <option value="canh">Món canh</option>
+              <option value="rau">Món rau</option>
+              <option value="sang">Bữa sáng</option>
+            </select>
+            <button class="btn primary" id="btn-random">🎲 Hôm nay ăn gì?</button>
+          </div>
+        </div>
+        <div id="random-result" class="random-result"></div>
+      </div>
+
+      <h2>Chọn chế độ</h2>
+      <div class="modes">
+        <button class="mode-card healthy" data-go="healthy">
+          <span class="mode-icon">🥗</span>
+          <h3>Ăn uống lành mạnh / Giảm cân</h3>
+          <p>Tính calo theo thể trạng, gợi ý thực đơn nấu tại nhà theo mức thâm hụt calo, kèm nguyên liệu và cách nấu.</p>
+        </button>
+        <button class="mode-card family" data-go="family">
+          <span class="mode-icon">🍲</span>
+          <h3>Mâm cơm gia đình</h3>
+          <p>Chọn số thành viên và ngân sách để lên lịch món ăn cả tuần, hoặc nhập nguyên liệu sẵn có để gợi ý món nên nấu.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- CHẾ ĐỘ LÀNH MẠNH -->
+    <section id="page-healthy" class="page hidden">
+      <h1>🥗 Ăn lành mạnh – Giảm cân</h1>
+      <div class="grid-2">
+        <form id="form-healthy" class="panel form">
+          <h3>Thông tin của bạn</h3>
+          <div class="row">
+            <label>Giới tính
+              <select name="sex"><option value="male">Nam</option><option value="female">Nữ</option></select>
+            </label>
+            <label>Tuổi<input name="age" type="number" min="15" max="90" value="25" required></label>
+          </div>
+          <div class="row">
+            <label>Chiều cao (cm)<input name="height" type="number" min="120" max="220" value="165" required></label>
+            <label>Cân nặng (kg)<input name="weight" type="number" min="30" max="200" step="0.1" value="65" required></label>
+          </div>
+          <label>Mức vận động
+            <select name="activity" id="activity-select"></select>
+          </label>
+          <label>Mục tiêu
+            <select name="deficit">
+              <option value="300">Giảm nhẹ (thâm hụt ~300 kcal/ngày)</option>
+              <option value="500" selected>Giảm vừa (thâm hụt ~500 kcal/ngày)</option>
+              <option value="750">Giảm nhanh (thâm hụt ~750 kcal/ngày)</option>
+              <option value="0">Giữ cân, ăn lành mạnh</option>
+            </select>
+          </label>
+          <button class="btn primary" type="submit">Tính calo & gợi ý thực đơn</button>
+        </form>
+        <div id="healthy-stats" class="panel stats hidden"></div>
+      </div>
+      <div id="healthy-plan"></div>
+    </section>
+
+    <!-- CHẾ ĐỘ MÂM CƠM GIA ĐÌNH -->
+    <section id="page-family" class="page hidden">
+      <h1>🍲 Mâm cơm gia đình</h1>
+      <div class="tabs">
+        <button class="tab active" data-family-tab="schedule">📅 Lên lịch món theo ngân sách</button>
+        <button class="tab" data-family-tab="pantry">🧺 Nấu từ nguyên liệu có sẵn</button>
+      </div>
+
+      <div id="family-schedule">
+        <form id="form-family" class="panel form">
+          <div class="row">
+            <label>Số thành viên<input name="members" type="number" min="1" max="20" value="4" required></label>
+            <label>Số ngày<input name="days" type="number" min="1" max="14" value="7" required></label>
+          </div>
+          <div class="row">
+            <label>Giá tối thiểu mỗi bữa (cả nhà, VND)<input name="minBudget" type="number" min="0" step="1000" value="100000"></label>
+            <label>Giá tối đa mỗi bữa (cả nhà, VND)<input name="maxBudget" type="number" min="0" step="1000" value="200000" required></label>
+          </div>
+          <div class="row checks">
+            <label class="check"><input type="checkbox" name="meal" value="trua" checked> Bữa trưa</label>
+            <label class="check"><input type="checkbox" name="meal" value="toi" checked> Bữa tối</label>
+          </div>
+          <p class="tiny muted">Mỗi mâm gồm 1 món mặn + 1 canh + 1 món rau, đã tính tiền gạo. Giá là ước tính theo giá chợ.</p>
+          <button class="btn primary" type="submit">Lên lịch món ăn</button>
+        </form>
+        <div id="family-plan"></div>
+      </div>
+
+      <div id="family-pantry" class="hidden">
+        <div class="panel">
+          <h3>Nhà bạn đang có gì?</h3>
+          <form id="form-pantry" class="row">
+            <input id="pantry-input" placeholder="Nhập nguyên liệu, VD: trứng, cà chua (Enter để thêm)">
+            <button class="btn" type="submit">Thêm</button>
+          </form>
+          <div id="pantry-chips" class="chips"></div>
+          <p class="tiny muted">Gợi ý nhanh:</p>
+          <div id="pantry-quick" class="chips quick"></div>
+          <p class="tiny muted">Gia vị cơ bản (muối, nước mắm, hành, tỏi, dầu ăn…) được coi là nhà nào cũng có.</p>
+        </div>
+        <div id="pantry-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CÔNG THỨC -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" aria-label="Đóng">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer muted tiny">Lượng calo và giá chỉ mang tính tham khảo. Hãy hỏi ý kiến chuyên gia dinh dưỡng nếu bạn có bệnh lý.</footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
