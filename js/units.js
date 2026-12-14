@@ -3,7 +3,8 @@
  * hiển thị kèm số lượng quy ước, VD: "8 g (≈ 2 tép)", "40 g (≈ 1 củ)".
  *
  * COUNT_UNITS[tên không dấu] = [[đơn vị, số gam mỗi đơn vị], ...] xếp từ nhỏ đến lớn.
- * Số gam là khối lượng trung bình theo cách bán ở siêu thị (Bách Hóa Xanh) và chợ, chỉ mang tính ước lượng.
+ * Số gam: cà chua, chanh, dưa leo, cà tím, su su, khổ qua, đậu bắp, khoai lang, mướp lấy theo khối lượng gói ÷ số quả
+ * ghi trên Bách Hóa Xanh (14/12/2026); các loại còn lại là khối lượng trung bình thường dùng, chỉ mang tính ước lượng.
  * Những thứ thường mua theo cái/quả (trứng, bánh tráng, ổ bánh mì, lá gói bánh...) giữ nguyên đơn vị đếm.
  */
 (function (root) {
@@ -12,13 +13,13 @@
     'hanh tim': [['củ', 8]],
     'hanh la': [['nhánh', 8]],
     'hanh tay': [['củ', 150]],
-    'ca chua': [['quả', 110]],
+    'ca chua': [['quả', 80]],
     'ca chua bi': [['quả', 12]],
     'sa': [['cây', 20]],
     'ot': [['quả', 4]],
     'ot chuong': [['quả', 180]],
     'gung': [['lát', 3], ['củ nhỏ', 25], ['củ', 50]],
-    'chanh': [['quả', 50]],
+    'chanh': [['quả', 75]],
     'la chanh': [['lá', 0.5]],
     'dau phu': [['bìa', 150]],
     'nam huong': [['cái', 3]],
@@ -27,20 +28,24 @@
     'hoa hoi': [['cái', 1]],
     'que': [['thanh', 5]],
     'la lot': [['lá', 1.5]],
-    'dau bap': [['quả', 15]],
+    'dau bap': [['quả', 23]],
     'sau': [['quả', 15]],
     'tao do': [['quả', 4]],
     'chuoi': [['quả', 120]],
     'chuoi xanh': [['quả', 150]],
     'khe chua': [['quả', 150]],
-    'kho qua': [['quả', 250]],
+    'kho qua': [['quả', 125]],
     'bap (ngo)': [['trái', 300]],
     'ngo nep': [['bắp', 300]],
     'bap cai': [['lá', 30]],
     'la gung': [['lá', 2]],
-    'dua leo': [['quả', 150]],
+    'dua leo': [['quả', 130]],
     'ca rot': [['củ', 150]],
-    'khoai tay': [['củ', 150]]
+    'khoai tay': [['củ', 150]],
+    'ca tim': [['quả', 130]],
+    'su su': [['quả', 200]],
+    'khoai lang': [['củ', 140]],
+    'muop': [['quả', 250]]
   };
   // Viết tắt cách gọi khác về cùng một khoá
   var ALIAS = { 'bap': 'bap (ngo)' };

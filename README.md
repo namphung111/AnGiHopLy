@@ -47,13 +47,15 @@ npm test         # chạy kiểm thử logic
 | `js/app.js` | Điều khiển giao diện |
 | `tests/` | Kiểm thử bằng `node:test` |
 
-## Ảnh thật của món ăn và gia vị
+## Giá và khối lượng nguyên liệu
 
-- Ảnh người dùng tự chụp và tải lên (kho ảnh) luôn được ưu tiên.
-- Món chưa có ảnh tự chụp sẽ tự lấy ảnh thật từ Wikipedia tiếng Việt (ảnh trên Wikimedia Commons, giấy phép tự do),
-  có ghi nguồn dưới ảnh: đúng món (VD: Phở, Bánh xèo), món cùng loại (VD: "Canh chua" cho "Canh chua cá lóc"),
-  hoặc ảnh trên Wikimedia Commons có đủ các từ trong tên món. Không dùng ảnh nguyên liệu thay cho ảnh món: không tìm thấy thì web mời người dùng góp ảnh tự chụp. Ảnh cạnh từng nguyên liệu / gia vị lấy theo cách tương tự (`js/wiki-images.js`).
-- Kết quả được lưu đệm 14 ngày trên trình duyệt.
+- Giá mỗi món được tính lại từ giá nguyên liệu trên [Bách Hóa Xanh](https://www.bachhoaxanh.com/) ngày 14/12/2026 (`js/prices.js`): khối lượng nguyên liệu × đơn giá, làm tròn 500 đ. Giá có thể chênh theo khu vực và thời điểm.
+- Nguyên liệu đếm theo củ/tép/quả (tỏi, hành, cà chua, chanh…) được lưu theo gam và hiển thị kèm số đếm quy ước, VD: "12 g (≈ 3 tép)" (`js/units.js`, khối lượng trung bình theo hàng bán ở BHX).
+- Không sao chép ảnh hay bài viết của Bách Hóa Xanh; món nào tham khảo cách nấu từ đó sẽ ghi link nguồn.
+
+## Ảnh món ăn và gia vị
+
+- Ảnh người dùng tự chụp và tải lên (kho ảnh). Phần tự lấy ảnh Wikipedia (`js/wiki-images.js`) đang tắt; bật lại bằng `wikiImages: true` trong `js/config.js`.
 
 ## Database (ảnh món ăn, ảnh gia vị, công thức chia sẻ)
 

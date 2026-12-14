@@ -128,7 +128,8 @@
   }
 
   // ---------------- Ảnh thật từ Wikipedia (Wikimedia Commons) ----------------
-  var W = window.WikiImages;
+  // Tạm tắt tự lấy ảnh Wikipedia theo yêu cầu: chỉ dùng ảnh người dùng tự chụp
+  var W = window.APP_CONFIG && window.APP_CONFIG.wikiImages ? window.WikiImages : null;
   var PANTRY = window.FoodData.PANTRY;
   var ING_NAMES = {};
   DISHES.forEach(function (d) { d.ing.forEach(function (i) { ING_NAMES[C.normalize(i[0])] = 1; }); });
@@ -179,21 +180,23 @@
     servings = servings || 1;
     var ing = d.ing.map(function (i) {
       var u = safeUrl(ingImage(i[0]));
-      return '<li><span class="ing-name">' + (u ? '<img class="ing-thumb" src="' + u + '" alt="">' : '<span class="ing-slot" data-wiki-ing="' + esc(i[0]) + '"></span>') + esc(i[0]) +
+      return '<li><span class="ing-name">' + (u ? '<img class="ing-thumb" src="' + u + '" alt="">' : (W ? '<span class="ing-slot" data-wiki-ing="' + esc(i[0]) + '"></span>' : '')) + esc(i[0]) +
         (L.isPantry(i[0]) ? ' <em class="tiny muted">(gia vị)</em>' : '') + '</span><span>' + esc(U.formatQty(i, servings)) + '</span></li>';
     }).join('');
     var steps = d.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     var photo = safeUrl(dishImage(d));
     $('#modal-body').innerHTML =
       (photo ? '<figure class="hero"><img class="recipe-photo" src="' + photo + '" alt="' + esc(d.name) + '"><figcaption class="tiny muted">Ảnh do người dùng chụp</figcaption></figure>'
-        : '<figure class="hero" data-wiki-hero="' + esc(d.id) + '"></figure>') +
+        : (W ? '<figure class="hero" data-wiki-hero="' + esc(d.id) + '"></figure>' : '')) +
       '<div class="recipe-head"><span class="big-emoji">' + d.emoji + '</span><div><h2>' + esc(d.name) + '</h2>' +
       '<div class="badges"><span class="badge">' + CAT_LABEL[d.cat] + '</span>' +
       '<span class="badge">🔥 ' + d.kcal + ' kcal/người</span><span class="badge">💪 ' + d.protein + 'g đạm</span>' +
       '<span class="badge">⏱ ' + d.time + ' phút</span><span class="badge">💰 ~' + L.formatVND(d.price * servings) + '</span>' +
       (d.healthy ? '<span class="badge green">Lành mạnh</span>' : '') + '</div></div></div>' +
       '<h3>Nguyên liệu (' + servings + ' người)</h3><ul class="ing">' + ing + '</ul>' +
+      '<p class="tiny muted">Giá ước tính theo giá nguyên liệu Bách Hóa Xanh (' + esc(window.Prices ? window.Prices.SOURCE.date : '') + '), có thể chênh theo khu vực.</p>' +
       '<h3>Cách nấu</h3><ol class="steps">' + steps + '</ol>' +
+      (d.ref ? '<p class="tiny muted">Tham khảo cách nấu: <a href="' + esc(d.ref) + '" target="_blank" rel="noopener">Bách Hóa Xanh</a></p>' : '') +
       '<div class="recipe-actions">' +
       '<label class="btn small file-btn">📷 ' + (photo ? 'Góp ảnh khác cho món này' : 'Góp ảnh cho món này') +
       '<input type="file" accept="image/*" data-upload-dish="' + esc(d.id) + '" hidden></label>' +

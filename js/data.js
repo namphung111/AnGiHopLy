@@ -294,7 +294,7 @@
   var PANTRY = ['muoi', 'nuoc mam', 'duong', 'tieu', 'dau an', 'hanh tim', 'toi', 'ot', 'nuoc tuong', 'dau hao', 'giam', 'hanh la', 'gung', 'rau thom', 'rau mui', 'chanh', 'dau o liu'];
 
   // Giá gạo trắng cho 1 người / 1 bữa (VND)
-  var RICE_PRICE_PER_PERSON = 3000;
+  var RICE_PRICE_PER_PERSON = 3200; // ~100 g gạo ST25 theo giá Bách Hóa Xanh 14/12/2026
 
   // Gộp ~455 món bổ sung (js/dishes-extra.js) => tổng 500 món
   var Extra = (typeof module !== 'undefined' && module.exports) ? require('./dishes-extra.js') : root.FoodDataExtra;
@@ -303,6 +303,10 @@
   // Quy đổi các nguyên liệu đếm theo tép/củ/quả... sang gam (js/units.js), hiển thị kèm số lượng quy ước
   var Units = (typeof module !== 'undefined' && module.exports) ? require('./units.js') : root.FoodUnits;
   if (Units) DISHES.forEach(function (d) { d.ing = d.ing.map(Units.toGrams); });
+
+  // Tính lại giá mỗi món theo giá nguyên liệu Bách Hóa Xanh (js/prices.js)
+  var Prices = (typeof module !== 'undefined' && module.exports) ? require('./prices.js') : root.FoodPrices;
+  if (Prices) DISHES.forEach(function (d) { d.price = Prices.dishCost(d).price; });
 
   var api = { DISHES: DISHES, PANTRY: PANTRY, RICE_PRICE_PER_PERSON: RICE_PRICE_PER_PERSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
