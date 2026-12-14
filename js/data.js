@@ -1,5 +1,5 @@
 /*
- * Dữ liệu món ăn Việt Nam.
+ * Dữ liệu món ăn Việt Nam (45 món viết đầy đủ ở đây + 455 món trong js/dishes-extra.js = 500 món).
  * - Định lượng nguyên liệu tính cho 1 người / 1 khẩu phần.
  * - kcal, protein (g): ước tính cho 1 khẩu phần.
  * - price: chi phí nguyên liệu ước tính cho 1 người (VND, giá chợ 2026, chỉ mang tính tham khảo).
@@ -294,7 +294,23 @@
   var PANTRY = ['muoi', 'nuoc mam', 'duong', 'tieu', 'dau an', 'hanh tim', 'toi', 'ot', 'nuoc tuong', 'dau hao', 'giam', 'hanh la', 'gung', 'rau thom', 'rau mui', 'chanh', 'dau o liu'];
 
   // Giá gạo trắng cho 1 người / 1 bữa (VND)
-  var RICE_PRICE_PER_PERSON = 3000;
+  var RICE_PRICE_PER_PERSON = 3200; // ~100 g gạo ST25 theo giá Bách Hóa Xanh 14/12/2026
+
+  // Gộp ~455 món bổ sung (js/dishes-extra.js) => tổng 500 món
+  var Extra = (typeof module !== 'undefined' && module.exports) ? require('./dishes-extra.js') : root.FoodDataExtra;
+  if (Extra && Extra.DISHES) DISHES = DISHES.concat(Extra.DISHES);
+
+  // Quy đổi các nguyên liệu đếm theo tép/củ/quả... sang gam (js/units.js), hiển thị kèm số lượng quy ước
+  // Cách nấu, định lượng chuẩn theo bài công thức Bách Hóa Xanh (có link nguồn)
+  var Bhx = (typeof module !== 'undefined' && module.exports) ? require('./bhx-recipes.js') : root.BhxRecipes;
+  if (Bhx) Bhx.apply(DISHES);
+
+  var Units = (typeof module !== 'undefined' && module.exports) ? require('./units.js') : root.FoodUnits;
+  if (Units) DISHES.forEach(function (d) { d.ing = d.ing.map(Units.toGrams); });
+
+  // Tính lại giá mỗi món theo giá nguyên liệu Bách Hóa Xanh (js/prices.js)
+  var Prices = (typeof module !== 'undefined' && module.exports) ? require('./prices.js') : root.FoodPrices;
+  if (Prices) DISHES.forEach(function (d) { d.price = Prices.dishCost(d).price; });
 
   var api = { DISHES: DISHES, PANTRY: PANTRY, RICE_PRICE_PER_PERSON: RICE_PRICE_PER_PERSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

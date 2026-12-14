@@ -68,14 +68,12 @@
 
   function mainMealCombos(excludeIds) {
     var mains = byCat('man', true).filter(function (d) { return excludeIds.indexOf(d.id) < 0; });
-    var sides = byCat('rau', true).concat(byCat('canh', true)).filter(function (d) { return excludeIds.indexOf(d.id) < 0; });
-    var carbs = byCat('tinhbot', true);
+    var sides = byCat('rau', true).filter(function (d) { return d.method !== 'muoi'; }).concat(byCat('canh', true)).filter(function (d) { return excludeIds.indexOf(d.id) < 0; });
+    // Bữa trưa/tối của người Việt luôn ăn kèm cơm trắng (cơm lam, xôi... chỉ là món dịp đặc biệt)
+    var rice = findDish('com-trang-1-chen');
     var combos = [];
     mains.forEach(function (m) {
-      sides.forEach(function (s) {
-        combos.push([m, s]);
-        carbs.forEach(function (c) { combos.push([m, s, c]); });
-      });
+      sides.forEach(function (s) { combos.push(rice ? [m, s, rice] : [m, s]); });
     });
     return combos;
   }
@@ -109,34 +107,61 @@
     return (sum(dishes, 'price') + Data.RICE_PRICE_PER_PERSON) * members;
   }
 
-  function allTrays(members) {
-    var trays = [];
-    byCat('man').forEach(function (m) {
-      byCat('canh').forEach(function (c) {
-        byCat('rau').forEach(function (r) {
-          var dishes = [m, c, r];
-          trays.push({ dishes: dishes, cost: trayCost(dishes, members) });
-        });
-      });
-    });
-    return trays;
+  function minMax(arr, key) {
+    var lo = Infinity, hi = -Infinity;
+    arr.forEach(function (d) { if (d[key] < lo) lo = d[key]; if (d[key] > hi) hi = d[key]; });
+    return { min: lo, max: hi };
+  }
+
+  // Tìm vị trí đầu tiên trong mảng đã sắp xếp theo giá có price >= v
+  function lowerBound(arr, v) {
+    var lo = 0, hi = arr.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (arr[mid].price < v) lo = mid + 1; else hi = mid; }
+    return lo;
   }
 
   /*
    * opts: { members, minBudget, maxBudget (VND cho cả nhà / 1 bữa), days, meals: ['trua','toi'] }
    * Trả về { ok, days: [{ day, meals: [{ key, label, dishes, cost }] }], total } hoặc { ok:false, message, range }
+   *
+   * Với 500 món, số mâm (mặn × canh × rau) lên tới hàng triệu nên không liệt kê hết.
+   * Thay vào đó: duyệt mọi cặp (mặn, canh), rồi tìm nhanh món rau có giá nằm trong khoảng còn lại
+   * bằng tìm kiếm nhị phân trên danh sách rau đã sắp theo giá.
    */
   function planFamily(opts, rng) {
     rng = rng || Math.random;
     var members = Math.max(1, opts.members | 0);
-    var trays = allTrays(members);
-    var costs = trays.map(function (t) { return t.cost; });
-    var range = { min: Math.min.apply(null, costs), max: Math.max.apply(null, costs) };
+    var mans = byCat('man'), canhs = byCat('canh');
+    // Dưa muối, cà muối chỉ là đồ ăn kèm, không tính là món rau chính của mâm
+    var raus = byCat('rau').filter(function (d) { return d.method !== 'muoi'; }).sort(function (a, b) { return a.price - b.price; });
+    var pm = minMax(mans, 'price'), pc = minMax(canhs, 'price'), pr = minMax(raus, 'price');
+    var range = {
+      min: (pm.min + pc.min + pr.min + Data.RICE_PRICE_PER_PERSON) * members,
+      max: (pm.max + pc.max + pr.max + Data.RICE_PRICE_PER_PERSON) * members
+    };
     var minB = opts.minBudget || 0;
     var maxB = opts.maxBudget || Infinity;
     if (minB > maxB) return { ok: false, message: 'Giá tối thiểu đang lớn hơn giá tối đa.', range: range };
-    var valid = trays.filter(function (t) { return t.cost >= minB && t.cost <= maxB; });
-    if (!valid.length) {
+
+    // Khoảng giá rau hợp lệ khi đã chọn mặn + canh (tính theo 1 người)
+    function rauWindow(m, c) {
+      var base = m.price + c.price + Data.RICE_PRICE_PER_PERSON;
+      var from = lowerBound(raus, minB / members - base);
+      var to = lowerBound(raus, (maxB === Infinity ? Infinity : maxB / members - base) + 1e-9);
+      // Kiểm tra lại chính xác theo tổng tiền cả nhà (tránh sai số làm tròn)
+      while (from < to && trayCost([m, c, raus[from]], members) < minB) from++;
+      while (to > from && trayCost([m, c, raus[to - 1]], members) > maxB) to--;
+      return [from, to];
+    }
+
+    var pairs = [];
+    mans.forEach(function (m) {
+      canhs.forEach(function (c) {
+        var w = rauWindow(m, c);
+        if (w[1] > w[0]) pairs.push({ m: m, c: c, from: w[0], to: w[1] });
+      });
+    });
+    if (!pairs.length) {
       return { ok: false, range: range, message: 'Không có mâm cơm nào nằm trong khoảng giá này cho ' + members + ' người.' };
     }
 
@@ -147,23 +172,32 @@
     var result = [];
     var total = 0;
 
+    function penalty(dish) {
+      var idx = recent.lastIndexOf(dish.id);
+      return idx >= 0 ? 1 + (idx / recent.length) : 0; // trùng càng gần càng phạt nặng
+    }
+
     for (var d = 0; d < days; d++) {
       var dayMeals = [];
       mealKeys.forEach(function (key) {
-        // Ưu tiên mâm có ít món trùng với các bữa gần đây nhất
-        var scored = valid.map(function (t) {
-          var penalty = 0;
-          t.dishes.forEach(function (dish) {
-            var idx = recent.lastIndexOf(dish.id);
-            if (idx >= 0) penalty += 1 + (idx / recent.length); // trùng càng gần càng phạt nặng
-          });
-          return { t: t, score: penalty + rng() * 0.5 };
-        }).sort(function (a, b) { return a.score - b.score; });
-        var chosen = scored[0].t;
-        chosen.dishes.forEach(function (dish) { recent.push(dish.id); });
+        // Chọn cặp mặn + canh ít trùng với các bữa gần đây nhất
+        var best = null, bestScore = Infinity;
+        pairs.forEach(function (p) {
+          var score = penalty(p.m) + penalty(p.c) + rng() * 0.5;
+          if (score < bestScore) { bestScore = score; best = p; }
+        });
+        // Chọn món rau trong khoảng giá còn lại
+        var rau = null, rauScore = Infinity;
+        for (var i = best.from; i < best.to; i++) {
+          var sc = penalty(raus[i]) + rng() * 0.5;
+          if (sc < rauScore) { rauScore = sc; rau = raus[i]; }
+        }
+        var dishes = [best.m, best.c, rau];
+        var cost = trayCost(dishes, members);
+        dishes.forEach(function (dish) { recent.push(dish.id); });
         if (recent.length > 18) recent = recent.slice(-18);
-        total += chosen.cost;
-        dayMeals.push({ key: key, label: labels[key] || key, dishes: chosen.dishes, cost: chosen.cost });
+        total += cost;
+        dayMeals.push({ key: key, label: labels[key] || key, dishes: dishes, cost: cost });
       });
       result.push({ day: d + 1, meals: dayMeals });
     }
