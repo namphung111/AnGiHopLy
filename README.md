@@ -52,7 +52,7 @@ npm test         # chạy kiểm thử logic
 - Ảnh người dùng tự chụp và tải lên (kho ảnh) luôn được ưu tiên.
 - Món chưa có ảnh tự chụp sẽ tự lấy ảnh thật từ Wikipedia tiếng Việt (ảnh trên Wikimedia Commons, giấy phép tự do),
   có ghi nguồn dưới ảnh: đúng món (VD: Phở, Bánh xèo), món cùng loại (VD: "Canh chua" cho "Canh chua cá lóc"),
-  hoặc ảnh minh hoạ nguyên liệu chính. Ảnh cạnh từng nguyên liệu / gia vị lấy theo cách tương tự (`js/wiki-images.js`).
+  hoặc ảnh trên Wikimedia Commons có đủ các từ trong tên món. Không dùng ảnh nguyên liệu thay cho ảnh món: không tìm thấy thì web mời người dùng góp ảnh tự chụp. Ảnh cạnh từng nguyên liệu / gia vị lấy theo cách tương tự (`js/wiki-images.js`).
 - Kết quả được lưu đệm 14 ngày trên trình duyệt.
 
 ## Database (ảnh món ăn, ảnh gia vị, công thức chia sẻ)

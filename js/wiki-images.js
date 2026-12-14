@@ -2,10 +2,12 @@
  * Ảnh thật cho món ăn và nguyên liệu / gia vị, lấy từ Wikipedia tiếng Việt (ảnh trên Wikimedia Commons,
  * giấy phép tự do). Chạy trên trình duyệt người dùng, không cần khoá API.
  *
- * Thứ tự tìm ảnh cho 1 món:
- *   1. Bài Wikipedia trùng tên món (VD: "Phở", "Bánh xèo", "Bún chả")       => ảnh đúng món
- *   2. Bỏ dần từ cuối tên, tối thiểu 2 từ (VD: "Canh chua cá lóc" -> "Canh chua") => ảnh món cùng loại
- *   3. Nguyên liệu chính (VD: "Rau muống")                                        => ảnh minh hoạ nguyên liệu
+ * Thứ tự tìm ảnh cho 1 món (chỉ dùng ảnh chụp món ăn, không dùng ảnh nguyên liệu thay thế):
+ *   1. Bài Wikipedia trùng tên món (VD: "Phở", "Bánh xèo", "Bún chả")            => ảnh đúng món
+ *   2. Ảnh trên Wikimedia Commons có tên/mô tả chứa đủ các từ trong tên món
+ *      (VD: tìm "Su su xào tỏi" ra ảnh đĩa su su xào tỏi)                         => ảnh đúng món
+ *   3. Bỏ dần từ cuối tên, tối thiểu 2 từ (VD: "Canh chua cá lóc" -> "Canh chua") => ảnh món cùng loại
+ *   Không tìm được thì để biểu tượng và mời người dùng góp ảnh tự chụp.
  * Ảnh do người dùng tự chụp và tải lên (kho ảnh) luôn được ưu tiên hơn ảnh Wikipedia.
  *
  * Kết quả được lưu đệm trong localStorage 14 ngày để không gọi lại API.
@@ -13,9 +15,10 @@
 (function (root) {
   var API = {
     vi: 'https://vi.wikipedia.org/w/api.php',
-    en: 'https://en.wikipedia.org/w/api.php'
+    en: 'https://en.wikipedia.org/w/api.php',
+    commons: 'https://commons.wikimedia.org/w/api.php'
   };
-  var CACHE_KEY = 'aghl_wiki_images_v1';
+  var CACHE_KEY = 'aghl_wiki_images_v2';
   var TTL = 14 * 24 * 3600 * 1000;
   var BATCH = 50;
 
@@ -34,9 +37,9 @@
   var cache = (function () {
     try {
       var c = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
-      if (!c.t || Date.now() - c.t > TTL) return { t: Date.now(), vi: {}, en: {} };
+      if (!c.t || Date.now() - c.t > TTL) return { t: Date.now(), vi: {}, en: {}, commons: {} };
       return c;
-    } catch (e) { return { t: Date.now(), vi: {}, en: {} }; }
+    } catch (e) { return { t: Date.now(), vi: {}, en: {}, commons: {} }; }
   })();
   function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) { /* đầy bộ nhớ thì thôi */ } }
 
@@ -49,14 +52,12 @@
     var words = name.split(' ');
     for (var n = words.length - 1; n >= 2; n--) {
       var t = words.slice(0, n).join(' ');
-      if (TOO_GENERIC.indexOf(norm(t)) < 0 && !(ingredientNames && ingredientNames[norm(t)])) out.push({ title: cap(t), lang: 'vi', match: 'similar' });
+      if (TOO_GENERIC.indexOf(norm(t)) < 0 && !(ingredientNames && ingredientNames[norm(t)])) {
+        out.push({ title: cap(t), lang: 'vi', match: 'similar' });
+        if (n >= 3) out.push({ title: t, lang: 'commons', match: 'similar' });
+      }
     }
-    out.push({ title: cap(name), lang: 'en', match: 'exact' });
-    (dish.ing || []).forEach(function (i) {
-      var k = norm(i[0]);
-      if ((pantryWords || []).indexOf(k) >= 0 || TOO_GENERIC.indexOf(k) >= 0) return;
-      if (out.length < 12) out.push({ title: cap(cleanName(i[0])), lang: 'vi', match: 'ingredient', ingredient: i[0] });
-    });
+    out.splice(1, 0, { title: cap(name), lang: 'en', match: 'exact' }, { title: name, lang: 'commons', match: 'exact' });
     return out;
   }
 
@@ -69,7 +70,7 @@
   }
 
   // ---- Gọi API theo lô, gộp nhiều yêu cầu trong cùng 1 nhịp ----
-  var pending = { vi: {}, en: {} }, waiters = [], timer = null;
+  var pending = { vi: {}, en: {}, commons: {} }, waiters = [], timer = null;
 
   function lookup(lang, titles) {
     var need = titles.filter(function (t) { return !(t in cache[lang]); });
@@ -85,6 +86,8 @@
     timer = null;
     var ws = waiters; waiters = [];
     var jobs = [];
+    Object.keys(pending.commons).forEach(function (q) { jobs.push(searchCommons(q)); });
+    pending.commons = {};
     ['vi', 'en'].forEach(function (lang) {
       var titles = Object.keys(pending[lang]); pending[lang] = {};
       for (var i = 0; i < titles.length; i += BATCH) jobs.push(fetchBatch(lang, titles.slice(i, i + BATCH)));
@@ -113,6 +116,19 @@
     }).catch(function () { /* mất mạng: không lưu, lần sau thử lại */ });
   }
 
+  // Tìm ảnh chụp (jpg/png) trên Commons có đủ các từ trong tên món
+  function searchCommons(q) {
+    var url = API.commons + '?action=query&format=json&formatversion=2&origin=*' +
+      '&generator=search&gsrnamespace=6&gsrlimit=5&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') +
+      '&prop=imageinfo&iiprop=url&iiurlwidth=480';
+    return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+      var pages = ((data.query || {}).pages || []).filter(function (p) { return p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl; })
+        .sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+      var p = pages[0];
+      cache.commons[q] = p ? { src: p.imageinfo[0].thumburl, page: p.imageinfo[0].descriptionurl, file: p.title, title: q, lang: 'commons' } : null;
+    }).catch(function () { /* mất mạng: thử lại lần sau */ });
+  }
+
   function firstHit(cands) {
     for (var i = 0; i < cands.length; i++) {
       var hit = cache[cands[i].lang][cands[i].title];
@@ -122,9 +138,9 @@
   }
 
   function resolve(cands) {
-    var byLang = { vi: [], en: [] };
+    var byLang = { vi: [], en: [], commons: [] };
     cands.forEach(function (c) { byLang[c.lang].push(c.title); });
-    return Promise.all([lookup('vi', byLang.vi), lookup('en', byLang.en)]).then(function () { return firstHit(cands); });
+    return Promise.all([lookup('vi', byLang.vi), lookup('en', byLang.en), lookup('commons', byLang.commons)]).then(function () { return firstHit(cands); });
   }
 
   var api = {

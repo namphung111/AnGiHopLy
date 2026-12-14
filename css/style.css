@@ -204,3 +204,4 @@ textarea:focus { outline: 2px solid #ffc9a9; border-color: var(--brand); }
 .hero figcaption a { color: inherit; }
 .ing-slot:empty { display: none; }
 .ing-slot { display: inline-flex; }
+.no-photo { background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; }

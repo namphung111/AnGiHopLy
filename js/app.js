@@ -132,10 +132,9 @@
   var ING_NAMES = {};
   DISHES.forEach(function (d) { d.ing.forEach(function (i) { ING_NAMES[C.normalize(i[0])] = 1; }); });
   function wikiCaption(hit) {
-    var what = hit.match === 'exact' ? 'Ảnh món ' + hit.title
-      : hit.match === 'similar' ? 'Ảnh món tương tự: ' + hit.title
-      : 'Ảnh minh hoạ nguyên liệu chính: ' + hit.title;
-    return esc(what) + ' · nguồn <a href="' + esc(hit.page || '') + '" target="_blank" rel="noopener">Wikipedia</a> (Wikimedia Commons)';
+    var what = hit.match === 'similar' ? 'Ảnh món cùng loại: ' + hit.title : 'Ảnh món ' + hit.title;
+    return esc(what) + ' · nguồn <a href="' + esc(hit.page || '') + '" target="_blank" rel="noopener">' +
+      (hit.lang === 'commons' ? 'Wikimedia Commons' : 'Wikipedia (Wikimedia Commons)') + '</a>';
   }
   function fillWiki(el) {
     if (el.dataset.wikiDone) return;
@@ -145,13 +144,16 @@
       d = L.findDish(el.dataset.wikiDish); if (!d) return;
       W.dish(d, PANTRY, ING_NAMES).then(function (hit) {
         // Thẻ món nhỏ chỉ dùng ảnh đúng món / món tương tự, không dùng ảnh nguyên liệu
-        if (!hit || hit.match === 'ingredient' || !/^https:\/\//.test(hit.src)) return;
+        if (!hit || !/^https:\/\//.test(hit.src)) return;
         el.outerHTML = '<img class="dish-thumb" src="' + esc(hit.src) + '" alt="' + esc(hit.title) + '" loading="lazy" title="' + esc(hit.title) + ' (Wikipedia)">';
       });
     } else if (el.dataset.wikiHero) {
       d = L.findDish(el.dataset.wikiHero); if (!d) return;
       W.dish(d, PANTRY, ING_NAMES).then(function (hit) {
-        if (!hit || !/^https:\/\//.test(hit.src)) return;
+        if (!hit || !/^https:\/\//.test(hit.src)) {
+          el.innerHTML = '<div class="no-photo tiny muted">📷 Chưa có ảnh thật của món này. Bạn nấu xong hãy chụp và bấm "Góp ảnh cho món này" bên dưới nhé!</div>';
+          return;
+        }
         el.innerHTML = '<img class="recipe-photo" src="' + esc(hit.src) + '" alt="' + esc(hit.title) + '"><figcaption class="tiny muted">' + wikiCaption(hit) + '</figcaption>';
       });
     } else if (el.dataset.wikiIng) {
