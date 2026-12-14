@@ -8,7 +8,7 @@
  * Row Level Security trong supabase/schema.sql. Tuyệt đối KHÔNG dán "service_role key" vào đây.
  */
 window.APP_CONFIG = {
-  supabaseUrl: '',      // VD: 'https://abcdxyz.supabase.co'
-  supabaseAnonKey: '',  // Project Settings → API → anon public key
+  supabaseUrl: 'https://mglwgpkcdlzuotnhmmqy.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Gw4DTCWOkDXQzu51lPA_vw_fMZGfADe', // khoá publishable (công khai)
   bucket: 'food-images'
 };
