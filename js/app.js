@@ -194,9 +194,9 @@
       '<span class="badge">⏱ ' + d.time + ' phút</span><span class="badge">💰 ~' + L.formatVND(d.price * servings) + '</span>' +
       (d.healthy ? '<span class="badge green">Lành mạnh</span>' : '') + '</div></div></div>' +
       '<h3>Nguyên liệu (' + servings + ' người)</h3><ul class="ing">' + ing + '</ul>' +
-      '<p class="tiny muted">Giá ước tính theo giá nguyên liệu Bách Hóa Xanh (' + esc(window.Prices ? window.Prices.SOURCE.date : '') + '), có thể chênh theo khu vực.</p>' +
+      '<p class="tiny muted">Giá ước tính theo giá nguyên liệu Bách Hóa Xanh (' + esc(window.FoodPrices ? window.FoodPrices.SOURCE.date : '') + '), có thể chênh theo khu vực.</p>' +
       '<h3>Cách nấu</h3><ol class="steps">' + steps + '</ol>' +
-      (d.ref ? '<p class="tiny muted">Tham khảo cách nấu: <a href="' + esc(d.ref) + '" target="_blank" rel="noopener">Bách Hóa Xanh</a></p>' : '') +
+      (d.ref ? '<p class="tiny muted">Tham khảo cách nấu: <a href="' + esc(d.ref) + '" target="_blank" rel="noopener">Bách Hóa Xanh</a>' + (d.refNote ? ' · ' + esc(d.refNote) : '') + '</p>' : '') +
       '<div class="recipe-actions">' +
       '<label class="btn small file-btn">📷 ' + (photo ? 'Góp ảnh khác cho món này' : 'Góp ảnh cho món này') +
       '<input type="file" accept="image/*" data-upload-dish="' + esc(d.id) + '" hidden></label>' +

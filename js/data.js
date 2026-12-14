@@ -301,6 +301,10 @@
   if (Extra && Extra.DISHES) DISHES = DISHES.concat(Extra.DISHES);
 
   // Quy đổi các nguyên liệu đếm theo tép/củ/quả... sang gam (js/units.js), hiển thị kèm số lượng quy ước
+  // Cách nấu, định lượng chuẩn theo bài công thức Bách Hóa Xanh (có link nguồn)
+  var Bhx = (typeof module !== 'undefined' && module.exports) ? require('./bhx-recipes.js') : root.BhxRecipes;
+  if (Bhx) Bhx.apply(DISHES);
+
   var Units = (typeof module !== 'undefined' && module.exports) ? require('./units.js') : root.FoodUnits;
   if (Units) DISHES.forEach(function (d) { d.ing = d.ing.map(Units.toGrams); });
 

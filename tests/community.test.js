@@ -85,3 +85,16 @@ test('tỏi, hành, cà chua… tính theo gam kèm số lượng quy ước', (
   const left = DISHES.flatMap(d => d.ing).filter(i => U.unitsFor(i[0]) && i[2] !== 'g');
   assert.deepStrictEqual(left.map(i => i[0] + ' ' + i[2]), []);
 });
+
+test('15 món có cách nấu chuẩn theo Bách Hóa Xanh, kèm link nguồn', () => {
+  const { DISHES } = require('../js/data.js');
+  const B = require('../js/bhx-recipes.js');
+  const ids = Object.keys(B.RECIPES);
+  assert.equal(ids.length, 15);
+  ids.forEach(id => {
+    const d = DISHES.find(x => x.id === id);
+    assert.ok(d, 'thiếu món ' + id);
+    assert.match(d.ref, /^https:\/\/www\.bachhoaxanh\.com\//);
+    assert.ok(d.steps.length >= 4 && d.price >= 5000 && d.price <= 80000, id + ' ' + d.price);
+  });
+});

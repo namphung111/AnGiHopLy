@@ -51,7 +51,8 @@ npm test         # chạy kiểm thử logic
 
 - Giá mỗi món được tính lại từ giá nguyên liệu trên [Bách Hóa Xanh](https://www.bachhoaxanh.com/) ngày 14/12/2026 (`js/prices.js`): khối lượng nguyên liệu × đơn giá, làm tròn 500 đ. Giá có thể chênh theo khu vực và thời điểm.
 - Nguyên liệu đếm theo củ/tép/quả (tỏi, hành, cà chua, chanh…) được lưu theo gam và hiển thị kèm số đếm quy ước, VD: "12 g (≈ 3 tép)" (`js/units.js`, khối lượng trung bình theo hàng bán ở BHX).
-- Không sao chép ảnh hay bài viết của Bách Hóa Xanh; món nào tham khảo cách nấu từ đó sẽ ghi link nguồn.
+- 15 món (thịt kho trứng, cá kho tộ, bún bò Huế, phở bò, bún riêu cua…) có cách nấu và định lượng theo bài công thức của Bách Hóa Xanh (`js/bhx-recipes.js`), quy về 1 người, các bước viết lại bằng lời của mình và có link bài gốc.
+- Không sao chép ảnh hay bài viết của Bách Hóa Xanh.
 
 ## Ảnh món ăn và gia vị
 

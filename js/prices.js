@@ -97,6 +97,9 @@
   // Đơn giá ước tính theo nhóm khi chưa có giá cụ thể (đồng/g, đồng/ml, đồng/cái)
   var DEFAULTS = [
     [/^(com nguoi|com trang|com gao lut)/, 14],
+    [/^nam bo/, 260],                                                     // nạm bò (tránh khớp nhầm "nấm")
+    [/^cua dong/, 120],                                                   // cua đồng rẻ hơn cua biển
+    [/^(tiet|huyet)/, 35],
     [/^(xuong|duoi heo)/, 55],                                            // xương ống, xương bò để ninh nước dùng                          // cơm đã nấu (~2,2 g cơm / 1 g gạo)
     [/^(bo|thit bo|bap bo|de|thit de|thit trau)/, 320],
     [/^(tom|muc|cua|ghe|so|hau|ngheu|ngao|hen|oc|trai|bach tuoc|sua|chao tom|cha muc)/, 220],
