@@ -1,5 +1,5 @@
 /*
- * Dữ liệu món ăn Việt Nam.
+ * Dữ liệu món ăn Việt Nam (45 món viết đầy đủ ở đây + 455 món trong js/dishes-extra.js = 500 món).
  * - Định lượng nguyên liệu tính cho 1 người / 1 khẩu phần.
  * - kcal, protein (g): ước tính cho 1 khẩu phần.
  * - price: chi phí nguyên liệu ước tính cho 1 người (VND, giá chợ 2026, chỉ mang tính tham khảo).
@@ -295,6 +295,10 @@
 
   // Giá gạo trắng cho 1 người / 1 bữa (VND)
   var RICE_PRICE_PER_PERSON = 3000;
+
+  // Gộp ~455 món bổ sung (js/dishes-extra.js) => tổng 500 món
+  var Extra = (typeof module !== 'undefined' && module.exports) ? require('./dishes-extra.js') : root.FoodDataExtra;
+  if (Extra && Extra.DISHES) DISHES = DISHES.concat(Extra.DISHES);
 
   var api = { DISHES: DISHES, PANTRY: PANTRY, RICE_PRICE_PER_PERSON: RICE_PRICE_PER_PERSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
