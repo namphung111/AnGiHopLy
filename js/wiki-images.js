@@ -116,18 +116,39 @@
     }).catch(function () { /* mất mạng: không lưu, lần sau thử lại */ });
   }
 
-  // Tìm ảnh chụp (jpg/png) trên Commons có đủ các từ trong tên món
+  // Tên file Commons phải chứa nguyên cụm tên món, GIỮ dấu (bỏ dấu thì "chưa" sẽ khớp nhầm "chua")
+  function fileMatches(fileTitle, q) {
+    var f = String(fileTitle || '').replace(/^File:/i, '').replace(/\.[a-z0-9]+$/i, '').replace(/[_\-]+/g, ' ')
+      .normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+    return f.indexOf(String(q).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()) >= 0;
+  }
+
+  // Commons chặn khi gọi dồn dập ("too many requests"), nên tìm lần lượt từng món, cách nhau 400 ms
+  var commonsQueue = Promise.resolve();
   function searchCommons(q) {
+    commonsQueue = commonsQueue.then(function () { return searchCommonsNow(q); })
+      .then(function () { return new Promise(function (r) { setTimeout(r, 400); }); });
+    return commonsQueue;
+  }
+
+  function searchCommonsNow(q) {
     var url = API.commons + '?action=query&format=json&formatversion=2&origin=*' +
-      '&generator=search&gsrnamespace=6&gsrlimit=5&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') +
+      '&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') +
       '&prop=imageinfo&iiprop=url&iiurlwidth=480';
     return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-      var pages = ((data.query || {}).pages || []).filter(function (p) { return p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl; })
+      if (data.error) return; // bị giới hạn: không lưu, lần sau thử lại
+      var pages = ((data.query || {}).pages || []).filter(function (p) {
+        return p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl && fileMatches(p.title, q);
+      })
         .sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
       var p = pages[0];
       cache.commons[q] = p ? { src: p.imageinfo[0].thumburl, page: p.imageinfo[0].descriptionurl, file: p.title, title: q, lang: 'commons' } : null;
     }).catch(function () { /* mất mạng: thử lại lần sau */ });
   }
+
+  // Ảnh đã tra sẵn và kiểm tra cho 500 món (js/dish-photos.js, tạo bằng scripts/build-dish-photos.js)
+  var STATIC = root.DishPhotos || (typeof module !== 'undefined' && module.exports ? safeRequire('./dish-photos.js') : null) || {};
+  function safeRequire(m) { try { return require(m); } catch (e) { return null; } }
 
   function firstHit(cands) {
     for (var i = 0; i < cands.length; i++) {
@@ -152,7 +173,13 @@
       var known = cands.every(function (c) { return c.title in cache[c.lang]; });
       return known ? firstHit(cands) : undefined;
     },
-    dish: function (dish, pantry, ingNames) { return resolve(dishCandidates(dish, pantry, ingNames)); },
+    dish: function (dish, pantry, ingNames) {
+      var st = STATIC.dishes && STATIC.dishes[dish.id];
+      if (st) return Promise.resolve(Object.assign({ lang: 'commons', match: 'exact', title: dish.name }, st));
+      if (STATIC.dishes && dish.id in STATIC.dishes) return Promise.resolve(null); // đã tra, không có ảnh đúng món
+      return resolve(dishCandidates(dish, pantry, ingNames));
+    },
+    fileMatches: fileMatches,
     ingredient: function (name) { return resolve(ingredientCandidates(name)); },
     cachedIngredient: function (name) {
       var cands = ingredientCandidates(name);
