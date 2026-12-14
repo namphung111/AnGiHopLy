@@ -300,6 +300,10 @@
   var Extra = (typeof module !== 'undefined' && module.exports) ? require('./dishes-extra.js') : root.FoodDataExtra;
   if (Extra && Extra.DISHES) DISHES = DISHES.concat(Extra.DISHES);
 
+  // Quy đổi các nguyên liệu đếm theo tép/củ/quả... sang gam (js/units.js), hiển thị kèm số lượng quy ước
+  var Units = (typeof module !== 'undefined' && module.exports) ? require('./units.js') : root.FoodUnits;
+  if (Units) DISHES.forEach(function (d) { d.ing = d.ing.map(Units.toGrams); });
+
   var api = { DISHES: DISHES, PANTRY: PANTRY, RICE_PRICE_PER_PERSON: RICE_PRICE_PER_PERSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FoodData = api;

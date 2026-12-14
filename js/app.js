@@ -1,6 +1,7 @@
 (function () {
   var L = window.FoodLogic;
   var C = window.Community;
+  var U = window.FoodUnits;
   var DISHES = window.FoodData.DISHES;
   var $ = function (sel, el) { return (el || document).querySelector(sel); };
   var $$ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
@@ -179,7 +180,7 @@
     var ing = d.ing.map(function (i) {
       var u = safeUrl(ingImage(i[0]));
       return '<li><span class="ing-name">' + (u ? '<img class="ing-thumb" src="' + u + '" alt="">' : '<span class="ing-slot" data-wiki-ing="' + esc(i[0]) + '"></span>') + esc(i[0]) +
-        (L.isPantry(i[0]) ? ' <em class="tiny muted">(gia vị)</em>' : '') + '</span><span>' + L.formatQty(i[1] * servings) + ' ' + esc(i[2]) + '</span></li>';
+        (L.isPantry(i[0]) ? ' <em class="tiny muted">(gia vị)</em>' : '') + '</span><span>' + esc(U.formatQty(i, servings)) + '</span></li>';
     }).join('');
     var steps = d.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     var photo = safeUrl(dishImage(d));
@@ -361,7 +362,7 @@
     var list = L.shoppingList(plan);
     html += '<details class="panel shop"><summary><strong>🛒 Danh sách đi chợ (' + list.filter(function (x) { return !x.pantry; }).length + ' nguyên liệu)</strong></summary><ul class="ing">' +
       list.map(function (x) {
-        return '<li class="' + (x.pantry ? 'muted' : '') + '"><span>' + esc(x.name) + (x.pantry ? ' <em class="tiny">(gia vị)</em>' : '') + '</span><span>' + L.formatQty(x.qty) + ' ' + esc(x.unit) + '</span></li>';
+        return '<li class="' + (x.pantry ? 'muted' : '') + '"><span>' + esc(x.name) + (x.pantry ? ' <em class="tiny">(gia vị)</em>' : '') + '</span><span>' + esc(U.formatQty([x.name, x.qty, x.unit])) + '</span></li>';
       }).join('') + '</ul><p class="tiny muted">Chưa tính gạo: khoảng ' + L.formatQty(plan.members * 0.1 * countMeals(plan)) + ' kg gạo cho cả lịch.</p></details>';
     box.innerHTML = html;
     $('#btn-family-reroll').addEventListener('click', function () { renderFamily(opts); });
@@ -537,7 +538,7 @@
         '<h3>Nguyên liệu</h3><ul class="ing">' + r.ingredients.map(function (i) {
           var u = safeUrl(ingImage(i[0]));
           return '<li><span class="ing-name">' + (u ? '<img class="ing-thumb" src="' + u + '" alt="">' : '') + esc(i[0]) + '</span><span>' +
-            (i[1] ? L.formatQty(i[1]) + ' ' + esc(i[2] || '') : 'vừa đủ') + '</span></li>';
+            (i[1] ? esc(U.formatQty(i)) : 'vừa đủ') + '</span></li>';
         }).join('') + '</ul>' +
         '<h3>Cách nấu</h3><ol class="steps">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
         '<div class="recipe-actions">' +

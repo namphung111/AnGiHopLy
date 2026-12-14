@@ -74,3 +74,14 @@ test('tra cứu món theo tên không dấu', () => {
   assert.ok(res.some(d => d.name === 'Bún bò Huế'));
   assert.strictEqual(C.searchDishes(DISHES, '').length, 0);
 });
+
+test('tỏi, hành, cà chua… tính theo gam kèm số lượng quy ước', () => {
+  const U = require('../js/units.js');
+  assert.deepStrictEqual(U.toGrams(['Tỏi', 3, 'tép']), ['Tỏi', 12, 'g']);
+  assert.strictEqual(U.formatQty(['Tỏi', 12, 'g']), '12 g (≈ 3 tép)');
+  assert.strictEqual(U.formatQty(['Tỏi', 12, 'g'], 4), '48 g (≈ 1 củ)');
+  assert.strictEqual(U.formatQty(['Thịt ba chỉ', 1200, 'g']), '1,2 kg');
+  // Sau khi nạp dữ liệu, nguyên liệu nào có quy đổi thì đều đã tính bằng gam
+  const left = DISHES.flatMap(d => d.ing).filter(i => U.unitsFor(i[0]) && i[2] !== 'g');
+  assert.deepStrictEqual(left.map(i => i[0] + ' ' + i[2]), []);
+});
