@@ -98,3 +98,13 @@ test('15 món có cách nấu chuẩn theo Bách Hóa Xanh, kèm link nguồn', 
     assert.ok(d.steps.length >= 4 && d.price >= 5000 && d.price <= 80000, id + ' ' + d.price);
   });
 });
+
+test('Bữa trưa và tối trong thực đơn lành mạnh luôn kèm cơm trắng', () => {
+  for (let k = 0; k < 20; k++) {
+    const plan = L.planHealthyDay(1800);
+    plan.meals.filter(m => m.key !== 'sang').forEach(m => {
+      const carbs = m.dishes.filter(d => d.cat === 'tinhbot').map(d => d.id);
+      assert.deepEqual(carbs, ['com-trang-1-chen']);
+    });
+  }
+});

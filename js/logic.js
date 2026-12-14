@@ -69,13 +69,11 @@
   function mainMealCombos(excludeIds) {
     var mains = byCat('man', true).filter(function (d) { return excludeIds.indexOf(d.id) < 0; });
     var sides = byCat('rau', true).filter(function (d) { return d.method !== 'muoi'; }).concat(byCat('canh', true)).filter(function (d) { return excludeIds.indexOf(d.id) < 0; });
-    var carbs = byCat('tinhbot', true);
+    // Bữa trưa/tối của người Việt luôn ăn kèm cơm trắng (cơm lam, xôi... chỉ là món dịp đặc biệt)
+    var rice = findDish('com-trang-1-chen');
     var combos = [];
     mains.forEach(function (m) {
-      sides.forEach(function (s) {
-        combos.push([m, s]);
-        carbs.forEach(function (c) { combos.push([m, s, c]); });
-      });
+      sides.forEach(function (s) { combos.push(rice ? [m, s, rice] : [m, s]); });
     });
     return combos;
   }
