@@ -121,7 +121,54 @@
   function ingImage(name) { return IMG.ingredient[C.normalize(name)] || null; }
   function dishIcon(d) {
     var u = safeUrl(dishImage(d));
-    return u ? '<img class="dish-thumb" src="' + u + '" alt="" loading="lazy">' : '<span class="dish-emoji">' + d.emoji + '</span>';
+    if (u) return '<img class="dish-thumb" src="' + u + '" alt="" loading="lazy">';
+    // Chưa có ảnh người dùng chụp: tìm ảnh thật trên Wikipedia (điền sau khi tải xong)
+    return '<span class="dish-emoji" data-wiki-dish="' + esc(d.id) + '">' + d.emoji + '</span>';
+  }
+
+  // ---------------- Ảnh thật từ Wikipedia (Wikimedia Commons) ----------------
+  var W = window.WikiImages;
+  var PANTRY = window.FoodData.PANTRY;
+  var ING_NAMES = {};
+  DISHES.forEach(function (d) { d.ing.forEach(function (i) { ING_NAMES[C.normalize(i[0])] = 1; }); });
+  function wikiCaption(hit) {
+    var what = hit.match === 'exact' ? 'Ảnh món ' + hit.title
+      : hit.match === 'similar' ? 'Ảnh món tương tự: ' + hit.title
+      : 'Ảnh minh hoạ nguyên liệu chính: ' + hit.title;
+    return esc(what) + ' · nguồn <a href="' + esc(hit.page || '') + '" target="_blank" rel="noopener">Wikipedia</a> (Wikimedia Commons)';
+  }
+  function fillWiki(el) {
+    if (el.dataset.wikiDone) return;
+    el.dataset.wikiDone = '1';
+    var d;
+    if (el.dataset.wikiDish) {
+      d = L.findDish(el.dataset.wikiDish); if (!d) return;
+      W.dish(d, PANTRY, ING_NAMES).then(function (hit) {
+        // Thẻ món nhỏ chỉ dùng ảnh đúng món / món tương tự, không dùng ảnh nguyên liệu
+        if (!hit || hit.match === 'ingredient' || !/^https:\/\//.test(hit.src)) return;
+        el.outerHTML = '<img class="dish-thumb" src="' + esc(hit.src) + '" alt="' + esc(hit.title) + '" loading="lazy" title="' + esc(hit.title) + ' (Wikipedia)">';
+      });
+    } else if (el.dataset.wikiHero) {
+      d = L.findDish(el.dataset.wikiHero); if (!d) return;
+      W.dish(d, PANTRY, ING_NAMES).then(function (hit) {
+        if (!hit || !/^https:\/\//.test(hit.src)) return;
+        el.innerHTML = '<img class="recipe-photo" src="' + esc(hit.src) + '" alt="' + esc(hit.title) + '"><figcaption class="tiny muted">' + wikiCaption(hit) + '</figcaption>';
+      });
+    } else if (el.dataset.wikiIng) {
+      W.ingredient(el.dataset.wikiIng).then(function (hit) {
+        if (!hit || !/^https:\/\//.test(hit.src)) return;
+        el.innerHTML = '<a href="' + esc(hit.page || '') + '" target="_blank" rel="noopener" title="' + esc(hit.title) + ' (Wikipedia)"><img class="ing-thumb" src="' + esc(hit.src) + '" alt="' + esc(hit.title) + '"></a>';
+      });
+    }
+  }
+  function scanWiki(root) {
+    if (!W || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-wiki-dish],[data-wiki-hero],[data-wiki-ing]'), fillWiki);
+  }
+  if (W && window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) { scanWiki(n); if (n.matches && n.matches('[data-wiki-dish],[data-wiki-hero],[data-wiki-ing]')) fillWiki(n); } }); });
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   function openRecipe(id, servings) {
@@ -129,13 +176,14 @@
     servings = servings || 1;
     var ing = d.ing.map(function (i) {
       var u = safeUrl(ingImage(i[0]));
-      return '<li><span class="ing-name">' + (u ? '<img class="ing-thumb" src="' + u + '" alt="">' : '') + esc(i[0]) +
+      return '<li><span class="ing-name">' + (u ? '<img class="ing-thumb" src="' + u + '" alt="">' : '<span class="ing-slot" data-wiki-ing="' + esc(i[0]) + '"></span>') + esc(i[0]) +
         (L.isPantry(i[0]) ? ' <em class="tiny muted">(gia vị)</em>' : '') + '</span><span>' + L.formatQty(i[1] * servings) + ' ' + esc(i[2]) + '</span></li>';
     }).join('');
     var steps = d.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     var photo = safeUrl(dishImage(d));
     $('#modal-body').innerHTML =
-      (photo ? '<img class="recipe-photo" src="' + photo + '" alt="' + esc(d.name) + '">' : '') +
+      (photo ? '<figure class="hero"><img class="recipe-photo" src="' + photo + '" alt="' + esc(d.name) + '"><figcaption class="tiny muted">Ảnh do người dùng chụp</figcaption></figure>'
+        : '<figure class="hero" data-wiki-hero="' + esc(d.id) + '"></figure>') +
       '<div class="recipe-head"><span class="big-emoji">' + d.emoji + '</span><div><h2>' + esc(d.name) + '</h2>' +
       '<div class="badges"><span class="badge">' + CAT_LABEL[d.cat] + '</span>' +
       '<span class="badge">🔥 ' + d.kcal + ' kcal/người</span><span class="badge">💪 ' + d.protein + 'g đạm</span>' +

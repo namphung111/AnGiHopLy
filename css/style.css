@@ -196,3 +196,11 @@ textarea:focus { outline: 2px solid #ffc9a9; border-color: var(--brand); }
   .shop .ing { columns: 1; }
   h1 { font-size: 1.5rem; }
 }
+
+/* Ảnh thật từ Wikipedia */
+.hero { margin: 0 0 12px; }
+.hero:empty { display: none; }
+.hero .recipe-photo { margin-bottom: 4px; }
+.hero figcaption a { color: inherit; }
+.ing-slot:empty { display: none; }
+.ing-slot { display: inline-flex; }
